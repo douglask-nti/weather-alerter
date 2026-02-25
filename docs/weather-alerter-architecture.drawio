@@ -1,0 +1,74 @@
+<mxfile host="app.diagrams.net" modified="2026-02-25T00:00:00.000Z" agent="GPT-5.3-Codex" version="24.7.17" type="device">
+  <diagram id="arch-dataflow" name="Architecture & Data Flow">
+    <mxGraphModel dx="1280" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="Weather Alerter - Current Weather Risks&#xa;Architecture + Data Flow" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="700" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="clientBox" value="Web Client (React + Vite)&#xa;- Grid sorted by risk (high to low)&#xa;- Leaflet map markers colored by risk&#xa;- Truck + driver display" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="140" width="280" height="160" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="apiBox" value="API Service (Express /api/geotab/trucks)&#xa;Pipeline:&#xa;1) Authenticate Geotab&#xa;2) Get driving truck statuses&#xa;3) Resolve truck numbers + driver names&#xa;4) Get weight diagnostic + latest weights&#xa;5) Get Open-Meteo wind + gust batch&#xa;6) Calculate risk score/color (1-4)&#xa;7) Return enriched truck payload" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="430" y="120" width="400" height="260" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="geoBox" value="Geotab API (/apiv1)&#xa;Methods used:&#xa;- Authenticate&#xa;- Get(Device)&#xa;- Get(DeviceStatusInfo)&#xa;- Get(Diagnostic)&#xa;- Get(StatusData)&#xa;- Get(User)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="960" y="120" width="280" height="180" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="weatherBox" value="Open-Meteo API&#xa;/v1/forecast (batch coords)&#xa;Returns wind speed + gust + direction" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="960" y="340" width="280" height="110" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="secretsBox" value="1Password CLI (op run)&#xa;Injects env secrets at runtime:&#xa;GEOTAB_SERVER, DATABASE, USERNAME, PASSWORD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="430" y="420" width="400" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="riskBox" value="Risk Formula (continuous)&#xa;AdjustedWeight = max(weight - 21000, 0)&#xa;H = 0.6*wind + 0.4*gust&#xa;W_req = max(0, 1200*(H-28))&#xa;W_factor = AdjustedWeight/(W_req+AdjustedWeight)&#xa;R_raw = H*(1 - W_factor)&#xa;Bands: &lt;20=1 Green, &lt;35=2 Yellow,&#xa;&lt;50=3 Orange, else 4 Red" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#666666;dashed=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="350" width="280" height="200" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" value="GET /api/geotab/trucks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="clientBox" target="apiBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e2" value="JSON truck list&#xa;(truck no, driver, wind/gust, weight, risk)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;dashed=1;" edge="1" parent="1" source="apiBox" target="clientBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e3" value="Authenticate + Get(...)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="apiBox" target="geoBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e4" value="Devices, statuses, diagnostics,&#xa;weights, users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;dashed=1;" edge="1" parent="1" source="geoBox" target="apiBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e5" value="Batch weather request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="apiBox" target="weatherBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e6" value="Wind / gust / direction" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;dashed=1;" edge="1" parent="1" source="weatherBox" target="apiBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e7" value="Secrets injected at launch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="secretsBox" target="apiBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e8" value="Apply per-truck risk" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="apiBox" target="riskBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e9" value="Risk score/color drives sort + marker color" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="riskBox" target="clientBox">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

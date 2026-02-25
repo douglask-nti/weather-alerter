@@ -1,0 +1,20 @@
+export type TruckLocation = {
+  deviceId: string;
+  name: string;
+  driverName: string | null;
+  latitude: number;
+  longitude: number;
+  speedKph: number | null;
+  isDriving: boolean | null;
+  isDeviceCommunicating: boolean | null;
+  dateTime: string | null;
+  grossCombinationWeightLb: number | null;
+  weightObservedAt: string | null;
+  windSpeedKph: number | null;
+  windDirectionDeg: number | null;
+  windGustKph: number | null;
+  weatherObservedAt: string | null;
+  riskScore: 1 | 2 | 3 | 4 | null;
+  riskColor: "green" | "yellow" | "orange" | "red" | null;
+  riskRaw: number | null;
+};

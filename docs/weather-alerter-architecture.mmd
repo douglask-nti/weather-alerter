@@ -1,0 +1,22 @@
+flowchart LR
+    U["Web Client<br/>React + Vite + Leaflet<br/>Grid sorted by risk<br/>Markers colored by risk"]
+    A["API Service<br/>Express /api/geotab/trucks<br/>Authenticate -> fetch -> enrich -> risk calc"]
+    G["Geotab API<br/>Authenticate<br/>Get Device / DeviceStatusInfo<br/>Get Diagnostic / StatusData<br/>Get User"]
+    W["Open-Meteo API<br/>Batch forecast<br/>wind + gust + direction"]
+    S["1Password CLI<br/>op run injects Geotab secrets"]
+
+    R["Risk Formula<br/>AdjustedWeight = max(weight - 21000, 0)<br/>H = 0.6*wind + 0.4*gust<br/>W_req = max(0, 1200*(H - 28))<br/>W_factor = AdjustedWeight/(W_req + AdjustedWeight)<br/>R_raw = H*(1 - W_factor)<br/>Bands: &lt;20=1 green, &lt;35=2 yellow, &lt;50=3 orange, else 4 red"]
+
+    U -- GET /api/geotab/trucks --> A
+    A -- Enriched JSON\ntruck + driver + weather + risk --> U
+
+    A -- Authenticate + Get(...) --> G
+    G -- devices/statuses/diagnostics/weights/users --> A
+
+    A -- Batch weather request --> W
+    W -- wind/gust/direction --> A
+
+    S -- runtime secrets --> A
+
+    A -- calculate per-truck risk --> R
+    R -- score/color --> U
